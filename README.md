@@ -18,4 +18,6 @@ The [Build strongSwan workflow](.github/workflows/strongswan.yml) builds in fres
 
 ## Publishing and installing
 
-See the [APT repository setup and release guide](apt/README.md) for signing-key setup, Pages configuration, and the publication process. The published Pages site provides the key fingerprint, a downloadable APT source file, and install commands for Debian 13.
+Install from the [Boxforming APT repository](https://boxforming.github.io/debian-fresh/). Verify the primary RSA-4096 key fingerprint before installing the key: `199E 30F3 98E8 C737 B1D3  32F0 4E56 F5B7 6A60 A138`.
+
+See the [APT repository setup and release guide](apt/README.md) for signing-key setup, Pages configuration, and the publication process.
