@@ -6,17 +6,17 @@
 
 1. In [Settings → Pages](https://github.com/boxforming/debian-fresh/settings/pages), set **Build and deployment → Source** to **GitHub Actions**.
 2. Create or edit the `github-pages` [Actions environment](https://github.com/boxforming/debian-fresh/settings/environments). Limit deployments to the default branch and enable required reviewers if available.
-3. Generate an archive key on a trusted machine. Keep the primary secret key offline; Actions only needs a signing subkey. For example:
+3. Generate a 4096-bit RSA archive key on a trusted machine. Keep the primary secret key offline; Actions only needs the signing subkey.
 
    ```bash
-   gpg --quick-generate-key 'Boxforming APT Archive' ed25519 cert 2y
+   gpg --quick-generate-key 'Boxforming APT Archive' rsa4096 cert 2y
    gpg --list-secret-keys --with-fingerprint 'Boxforming APT Archive'
    ```
 
    Set `FINGERPRINT` to the full 40-character primary fingerprint, without spaces, then run:
 
    ```bash
-   gpg --quick-add-key "$FINGERPRINT" ed25519 sign 1y
+   gpg --quick-add-key "$FINGERPRINT" rsa4096 sign 1y
    umask 077
    gpg --armor --export-secret-subkeys "$FINGERPRINT" > boxforming-signing-subkeys.asc
    ```
