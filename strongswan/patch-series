@@ -1,0 +1,6 @@
+02_disable-bypass-lan.patch
+03_systemd-service.patch
+04_disable-libtls-tests.patch
+dont-load-kernel-libipsec-plugin-by-default.patch
+0005-set-RunTimeDirectory-so-run-strongswan-gets-created.patch
+0006-strongswan.service-add-some-hardening.patch

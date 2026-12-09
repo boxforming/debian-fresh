@@ -1,0 +1,21 @@
+# Debian package builder
+
+Build newer upstream releases for Debian stable using the stable release's Debian packaging as the starting point. The first target is **strongSwan 6.2.0 for Debian 13 (Trixie), amd64**.
+
+## Plan
+
+1. **Prepare the source.** Pin the Debian source revision, preferably the one from the security archive, and verify the upstream release signature and checksum. Keep a reviewed packaging delta for each release. Retire security patches only after verifying that the new upstream release includes the fixes.
+2. **Build in a clean Trixie environment.** Use an unmodified Trixie Security rebuild as a reference. Build a `3.0 (quilt)` source package for the new version and use it to build the complete binary package set, including `Architecture: all` packages. Use only `trixie`, `trixie-updates`, and `trixie-security` for dependencies. Keep the package's build tests enabled and retain the `.dsc`, source tarballs, `.deb` files, `.changes`, and `.buildinfo`.
+3. **Verify installation and upgrade.** Run Lintian and compare package names, dependencies, and installed files with the Trixie baseline. In a booted Trixie VM, test a clean install and a Trixie Security upgrade, preserve an edited configuration, check `strongswan.service` and `swanctl`, and pass traffic through a local IKEv2 tunnel. Test the legacy starter path separately if it's supported.
+4. **Publish the tested artifacts.** Promote the same artifacts from a successful build to a signed APT repository on GitHub Pages and archive the complete build on GitHub Releases. Keep signing and release permissions out of PR builds.
+5. **Add more packages and architectures.** Extract a reusable workflow once there's a second package recipe. Add native `arm64` when needed and publish architecture-independent packages once per version. Release discovery can open review PRs with updated recipes.
+
+## First build
+
+The [strongSwan recipe](strongswan/README.md) starts from Debian Security's `6.0.1-6+deb13u9`, uses Debian unstable's `6.2.0-2` as a reference for the packaging changes, and produces local version `6.2.0-0~boxforming13.1`.
+
+The [Build strongSwan workflow](.github/workflows/strongswan.yml) builds in fresh Trixie containers, checks the binary package inventory, and uploads Actions artifacts. The [publish workflow](.github/workflows/publish-apt.yml) takes a successful manual build, tests installation through the signed archive, and publishes it. The service and upgrade checks in a booted VM remain separate.
+
+## Publishing and installing
+
+See the [APT repository setup and release guide](apt/README.md) for signing-key setup, Pages configuration, and the publication process. The published Pages site provides the key fingerprint, a downloadable APT source file, and install commands for Debian 13.

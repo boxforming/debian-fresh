@@ -1,0 +1,14 @@
+--- a/debian/rules
++++ b/debian/rules
+@@ -5,4 +5,5 @@
+ 
+ CONFIGUREARGS := --libdir=/usr/lib --libexecdir=/usr/lib \
+ 		--with-piddir=/run/strongswan \
++		--with-plugins-packaged-separately=yes \
+ 		--enable-addrblock \
+@@ -53,5 +54,4 @@
+ 		--disable-fast \
+ 		--disable-des # BSD-Young license
+-		--plugins-packaged-seperately=yes
+ 	#--with-user=strongswan --with-group=nogroup
+ 	#	--enable-kernel-pfkey --enable-kernel-klips \

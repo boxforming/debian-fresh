@@ -1,0 +1,34 @@
+# Relative to debian/ in the pinned 6.2.0-2 reference.
+
+# Plugin removals, new plugin files, and obsolete conffile cleanup.
+control
+rules
+charon-cmd.install
+libcharon-extauth-plugins.conffiles
+libcharon-extauth-plugins.install
+libcharon-extra-plugins.conffiles
+libcharon-extra-plugins.install
+libstrongswan-extra-plugins.conffiles
+libstrongswan-extra-plugins.install
+libstrongswan-standard-plugins.install
+libstrongswan.install
+strongswan-libcharon.install
+strongswan-nm.install
+strongswan-pki.install
+
+# Runtime directory, AppArmor, and system account management.
+patches/0005-set-RunTimeDirectory-so-run-strongswan-gets-created.patch
+patches/0006-strongswan.service-add-some-hardening.patch
+strongswan-starter.postinst
+strongswan-starter.postrm
+strongswan-starter.sysusers
+usr.lib.ipsec.charon
+usr.lib.ipsec.lookip
+usr.lib.ipsec.stroke
+usr.sbin.charon-systemd
+usr.sbin.swanctl
+
+# New upstream material and updated dependencies for installed-package tests.
+NEWS
+copyright
+tests/control

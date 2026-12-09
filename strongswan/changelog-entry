@@ -1,0 +1,9 @@
+strongswan (6.2.0-0~boxforming13.1) trixie; urgency=medium
+
+  * Build strongSwan 6.2.0 for Trixie from the 6.0.1-6+deb13u9 packaging.
+  * Incorporate the Debian 6.2.0-2 plugin, service, and AppArmor changes.
+  * Drop the older upstream backports now included in the release.
+  * Pass the supported plugin-packaging option to upstream configure.
+
+ -- Boxforming Package Builder <packages@boxforming.invalid>  Wed, 09 Dec 2026 00:00:00 +0000
+
