@@ -29,6 +29,8 @@
    | Secret | `APT_SIGNING_KEY` | Contents of `boxforming-signing-subkeys.asc` |
    | Secret | `APT_SIGNING_PASSPHRASE` | Signing subkey passphrase, if set |
 
+   The workflow also accepts these values as repository secrets, including `APT_SIGNING_FINGERPRINT` if the variable is unset.
+
    Keep the private export outside the checkout. Publish the primary fingerprint through a trusted channel, such as the repository README, so users can verify the public key before adding it. Renew the signing subkey and update the environment secret before it expires.
 
 ## Publish a build
