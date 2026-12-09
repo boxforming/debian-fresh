@@ -77,6 +77,8 @@ cat "$recipe_dir/changelog-entry" stable/debian/changelog > "$source_tree/debian
 test "$(dpkg-parsechangelog --file "$source_tree/debian/changelog" --show-field Version)" = "$package_version"
 test "$(dpkg-parsechangelog --file "$source_tree/debian/changelog" --show-field Distribution)" = "$suite"
 dpkg --compare-versions "$stable_version" lt "$package_version"
+# Debian's generated library dependencies use the bare upstream version as a floor.
+dpkg --compare-versions "$upstream_version" le "$package_version"
 dpkg --compare-versions "$package_version" lt "$reference_version"
 
 dpkg-source --before-build "$source_tree"

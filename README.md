@@ -12,7 +12,7 @@ Build newer upstream releases for Debian stable using the stable release's Debia
 
 ## First build
 
-The [strongSwan recipe](strongswan/README.md) starts from Debian Security's `6.0.1-6+deb13u9`, uses Debian unstable's `6.2.0-2` as a reference for the packaging changes, and produces local version `6.2.0-0~boxforming13.1`.
+The [strongSwan recipe](strongswan/README.md) starts from Debian Security's `6.0.1-6+deb13u9`, uses Debian unstable's `6.2.0-2` as a reference for the packaging changes, and produces local version `6.2.0-0+boxforming13.1`.
 
 The [Build strongSwan workflow](.github/workflows/strongswan.yml) builds in fresh Trixie containers, checks the binary package inventory, and uploads Actions artifacts. The [publish workflow](.github/workflows/publish-apt.yml) takes a successful manual build, tests installation through the signed archive, and publishes it. The service and upgrade checks in a booted VM remain separate.
 

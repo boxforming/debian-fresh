@@ -40,8 +40,8 @@
 3. Tag the exact commit shown on the build run. Use `strongswan-` followed by the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For the first version:
 
    ```bash
-   git tag strongswan-6.2.0-0-boxforming13.1 BUILD_COMMIT_SHA
-   git push origin refs/tags/strongswan-6.2.0-0-boxforming13.1
+   git tag strongswan-6.2.0-0+boxforming13.1 BUILD_COMMIT_SHA
+   git push origin refs/tags/strongswan-6.2.0-0+boxforming13.1
    ```
 
 4. Run **Publish Trixie APT repository** on the default branch with the build run ID. It uses the original build artifact, publishes a GitHub Release, and deploys the signed archive with the install landing page. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
