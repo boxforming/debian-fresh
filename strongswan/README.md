@@ -1,6 +1,6 @@
 # strongSwan on Trixie
 
-The recipe builds strongSwan `6.2.0-0+boxforming13.1` for Debian 13 on `amd64` and `arm64`. Its starting point is [Trixie Security's `6.0.1-6+deb13u9`](https://tracker.debian.org/news/1834813/accepted-strongswan-601-6deb13u9-source-into-stable-security/).
+The recipe builds strongSwan `6.2.0-0+boxforming13.2` for Debian 13 on `amd64` and `arm64`. Its starting point is [Trixie Security's `6.0.1-6+deb13u9`](https://tracker.debian.org/news/1834813/accepted-strongswan-601-6deb13u9-source-into-stable-security/).
 
 ## Packaging changes
 
@@ -13,7 +13,7 @@ The recipe builds strongSwan `6.2.0-0+boxforming13.1` for Debian 13 on `amd64` a
 
 Run **Build strongSwan** in GitHub Actions. The [`prepare-source.sh`](prepare-source.sh) script assembles the quilt source package once. On each native runner, [`build-binary.sh`](build-binary.sh) resolves dependencies from the same `.dsc` in a fresh Trixie container, builds as an unprivileged user, and checks the package inventory and versions. The `strongswan-trixie-amd64` and `strongswan-trixie-arm64` artifacts each have a `source/` and `binary/` directory.
 
-The `arm64` build is for Debian 13 on machines such as AWS Graviton and Hetzner CAX. Check with `dpkg --print-architecture`, then download the ARM artifact from the successful Actions run. To install the `swanctl` setup from the unpacked artifact, select the matching local packages together:
+The `arm64` build is for Debian 13 on machines such as AWS Graviton and Hetzner CAX. Check with `dpkg --print-architecture`. Use the [APT repository](https://boxforming.github.io/debian-fresh/) for published builds. To try an unpublished ARM build directly from its unpacked Actions artifact, select the matching local packages together:
 
 ```bash
 sudo apt install \
@@ -23,7 +23,5 @@ sudo apt install \
   ./binary/libstrongswan_*_arm64.deb \
   ./binary/libstrongswan-standard-plugins_*_arm64.deb
 ```
-
-The live APT repository currently serves `amd64`.
 
 The first runtime target is `charon-systemd` with `strongswan-swanctl`. Trixie users upgrading existing configs should account for [6.2.0's changes to authentication and proposal defaults](https://www.strongswan.org/blog/2026/12/07/strongswan-6.2.0-released.html), and for upstream disabling IKEv1 by default. A fresh install, an upgrade, and a working IKEv2 tunnel in a booted Trixie VM are still required before publishing a release.

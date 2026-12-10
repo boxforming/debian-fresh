@@ -11,7 +11,7 @@ source_dir=$(cd -- "$1" && pwd)
 output_dir=$(cd -- "$2" && pwd)
 # shellcheck source=recipe.env
 source "$recipe_dir/recipe.env"
-target_arch=${TARGET_ARCH:-$target_arch}
+target_arch=${TARGET_ARCH:-amd64}
 
 # This script runs as root in a fresh Debian container. Build as an unprivileged user.
 # shellcheck source=/dev/null

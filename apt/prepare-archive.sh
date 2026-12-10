@@ -27,17 +27,34 @@ tag="strongswan-${package_version//\~/-}"
 git check-ref-format "refs/tags/$tag"
 
 shopt -s nullglob
-packages=("$1"/binary/*.deb)
-if (( ${#packages[@]} == 0 )) || [[ ! -f $1/source/strongswan_$package_version.dsc ]]; then
-    printf 'Missing binary packages or source for strongswan %s\n' "$package_version" >&2
+amd64_artifact="$1/strongswan-$suite-amd64"
+arm64_artifact="$1/strongswan-$suite-arm64"
+if [[ ! -f $amd64_artifact/source/strongswan_$package_version.dsc ]]; then
+    printf 'Missing source package for strongswan %s\n' "$package_version" >&2
     exit 1
 fi
-for package in "${packages[@]}"; do
-    test "$(dpkg-deb --field "$package" Version)" = "$package_version"
-    case "$(dpkg-deb --field "$package" Architecture)" in
-        "$target_arch"|all) ;;
-        *) printf 'Unexpected architecture: %s\n' "$package" >&2; exit 1 ;;
-    esac
+diff -qr "$amd64_artifact/source" "$arm64_artifact/source"
+
+packages=()
+for arch in amd64 arm64; do
+    candidates=("$1/strongswan-$suite-$arch"/binary/*.deb)
+    if (( ${#candidates[@]} == 0 )); then
+        printf 'Missing %s binary packages\n' "$arch" >&2
+        exit 1
+    fi
+    for package in "${candidates[@]}"; do
+        test "$(dpkg-deb --field "$package" Version)" = "$package_version"
+        case "$(dpkg-deb --field "$package" Architecture)" in
+            "$arch") packages+=("$package") ;;
+            all)
+                # Import the architecture-independent packages once.
+                if [[ $arch == amd64 ]]; then
+                    packages+=("$package")
+                fi
+                ;;
+            *) printf 'Unexpected architecture: %s\n' "$package" >&2; exit 1 ;;
+        esac
+    done
 done
 
 mkdir -- "$2"
@@ -53,7 +70,7 @@ aptly -config="$root/config.json" repo create -distribution="$archive_suite" -co
 aptly -config="$root/config.json" repo add strongswan "${packages[@]}"
 aptly -config="$root/config.json" snapshot create "$tag" from repo strongswan
 aptly -config="$root/config.json" publish snapshot \
-    -architectures="$target_arch" -origin=Boxforming -label=Boxforming \
+    -architectures=amd64,arm64 -origin=Boxforming -label=Boxforming \
     -notautomatic=yes -butautomaticupgrades=yes -acquire-by-hash -skip-signing "$tag"
 
 export GNUPGHOME
@@ -77,12 +94,11 @@ Types: deb
 URIs: $pages_url/
 Suites: $archive_suite
 Components: main
-Architectures: $target_arch
 Signed-By: /etc/apt/keyrings/boxforming-archive-keyring.gpg
 EOF
 
 python3 "$project_dir/apt/render-index.py" "$pages_url" "$fingerprint" \
-    "$package_version" "$archive_suite" "$target_arch" \
+    "$package_version" "$archive_suite" "amd64 and arm64" \
     "https://github.com/$GITHUB_REPOSITORY/releases/tag/$tag" > "$site/index.html"
 
 if [[ -n ${GITHUB_OUTPUT:-} ]]; then

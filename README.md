@@ -8,13 +8,13 @@ Build newer upstream releases for Debian stable using the stable release's Debia
 2. **Build in a clean Trixie environment.** Use an unmodified Trixie Security rebuild as a reference. Build a `3.0 (quilt)` source package for the new version and use it to build the complete binary package set, including `Architecture: all` packages. Use only `trixie`, `trixie-updates`, and `trixie-security` for dependencies. Keep the package's build tests enabled and retain the `.dsc`, source tarballs, `.deb` files, `.changes`, and `.buildinfo`.
 3. **Verify installation and upgrade.** Run Lintian and compare package names, dependencies, and installed files with the Trixie baseline. In a booted Trixie VM, test a clean install and a Trixie Security upgrade, preserve an edited configuration, check `strongswan.service` and `swanctl`, and pass traffic through a local IKEv2 tunnel. Test the legacy starter path separately if it's supported.
 4. **Publish the tested artifacts.** Promote the same artifacts from a successful build to a signed APT repository on GitHub Pages and archive the complete build on GitHub Releases. Keep signing and release permissions out of PR builds.
-5. **Add more packages and architectures.** Extract a reusable workflow once there's a second package recipe. Publish architecture-independent packages once per version when extending the APT archive to more architectures. Release discovery can open review PRs with updated recipes.
+5. **Add more packages.** Extract a reusable workflow once there's a second package recipe. Release discovery can open review PRs with updated recipes.
 
 ## First build
 
-The [strongSwan recipe](strongswan/README.md) starts from Debian Security's `6.0.1-6+deb13u9`, uses Debian unstable's `6.2.0-2` as a reference for the packaging changes, and produces local version `6.2.0-0+boxforming13.1`.
+The [strongSwan recipe](strongswan/README.md) starts from Debian Security's `6.0.1-6+deb13u9`, uses Debian unstable's `6.2.0-2` as a reference for the packaging changes, and produces local version `6.2.0-0+boxforming13.2`.
 
-The [Build strongSwan workflow](.github/workflows/strongswan.yml) prepares one source package and builds it natively for `amd64` and `arm64` in Trixie containers. It checks the binary package inventory and uploads an Actions artifact for each architecture. The [publish workflow](.github/workflows/publish-apt.yml) currently tests and publishes the signed `amd64` archive. The service and upgrade checks in a booted VM remain separate.
+The [Build strongSwan workflow](.github/workflows/strongswan.yml) prepares one source package and builds it natively for `amd64` and `arm64` in Trixie containers. It checks the binary package inventory and uploads an Actions artifact for each architecture. The [publish workflow](.github/workflows/publish-apt.yml) tests the signed archive on both architectures before deploying it. The service and upgrade checks in a booted VM remain separate.
 
 ## Publishing and installing
 

@@ -1,6 +1,6 @@
 # Publish the Trixie APT repository
 
-[GitHub Pages](https://boxforming.github.io/debian-fresh/) serves the `boxforming-trixie` archive for `amd64` after the first deployment. [GitHub Releases](https://github.com/boxforming/debian-fresh/releases) keeps the complete source and binary artifact for each published version, with a SHA-256 checksum. The live index contains one strongSwan version at a time.
+[GitHub Pages](https://boxforming.github.io/debian-fresh/) serves one `boxforming-trixie` archive for `amd64` and `arm64`. [GitHub Releases](https://github.com/boxforming/debian-fresh/releases) keeps the source and both binary sets for each published version, with a SHA-256 checksum. The live index contains one strongSwan version at a time.
 
 ## One-time setup
 
@@ -36,19 +36,19 @@
 ## Publish a build
 
 1. Run **Build strongSwan** manually on the default branch. Record the successful run ID (the number in `/actions/runs/<id>`).
-2. Verify the build in a Trixie VM before approving publication: test the upgrade from Debian Security, service startup, and a working IKEv2 tunnel. The workflow’s container test covers signed APT metadata, dependency resolution, installation, and installed versions; it doesn't boot systemd.
-3. Tag the exact commit shown on the build run. Use `strongswan-` followed by the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For the first version:
+2. Verify the build in a Trixie VM before approving publication: test the upgrade from Debian Security, service startup, and a working IKEv2 tunnel. The workflow tests signed APT metadata, dependency resolution, installation, and installed versions in native containers on both architectures.
+3. Tag the exact commit shown on the build run. Use `strongswan-` followed by the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For example:
 
    ```bash
-   git tag strongswan-6.2.0-0+boxforming13.1 BUILD_COMMIT_SHA
-   git push origin refs/tags/strongswan-6.2.0-0+boxforming13.1
+   git tag strongswan-6.2.0-0+boxforming13.2 BUILD_COMMIT_SHA
+   git push origin refs/tags/strongswan-6.2.0-0+boxforming13.2
    ```
 
-4. Run **Publish Trixie APT repository** on the default branch with the build run ID. It uses the original build artifact, publishes a GitHub Release, and deploys the signed archive with the install landing page. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
+4. Run **Publish Trixie APT repository** on the default branch with the build run ID. It uses both original build artifacts, imports architecture-independent packages once into APT, publishes a combined GitHub Release, and deploys the signed archive after both install checks pass. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
 
 ## Add the repository
 
-Open the deployed GitHub Pages site and follow its instructions. Download `boxforming-archive-keyring.gpg`, verify its fingerprint, and install it at `/etc/apt/keyrings/boxforming-archive-keyring.gpg`. Download `boxforming.sources` to `/etc/apt/sources.list.d/boxforming.sources`, then:
+Open the deployed GitHub Pages site and follow its instructions. Download `boxforming-archive-keyring.gpg`, verify its fingerprint, and install it at `/etc/apt/keyrings/boxforming-archive-keyring.gpg`. Download `boxforming.sources` to `/etc/apt/sources.list.d/boxforming.sources`; APT selects the machine's architecture. If an ARM machine already has the old `amd64`-only `.sources` file, replace it with the current one. Then:
 
 ```bash
 sudo apt update
