@@ -1,6 +1,6 @@
 # Publish the Trixie APT repository
 
-[GitHub Pages](https://boxforming.github.io/debian-fresh/) serves one `boxforming-trixie` archive for `amd64` and `arm64`. [GitHub Releases](https://github.com/boxforming/debian-fresh/releases) keeps the source and both binary sets for each published version, with a SHA-256 checksum. The live index contains one strongSwan version at a time.
+[GitHub Pages](https://boxforming.github.io/debian-fresh/) serves one `boxforming-trixie` archive for `amd64` and `arm64`. [GitHub Releases](https://github.com/boxforming/debian-fresh/releases) keeps the source and both binary sets for each published version, with a SHA-256 checksum. The live archive contains the current build of each package family.
 
 ## One-time setup
 
@@ -35,16 +35,16 @@
 
 ## Publish a build
 
-1. Run **Build strongSwan** manually on the default branch. Record the successful run ID (the number in `/actions/runs/<id>`).
-2. Verify the build in a Trixie VM before approving publication: test the upgrade from Debian Security, service startup, and a working IKEv2 tunnel. The workflow tests signed APT metadata, dependency resolution, installation, and installed versions in native containers on both architectures.
-3. Tag the exact commit shown on the build run. Use `strongswan-` followed by the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For example:
+1. Run **Build strongSwan** or **Build nginx** manually on the default branch. Record the successful run ID (the number in `/actions/runs/<id>`).
+2. The workflow tests the signed archive in native Trixie containers on both architectures. It installs strongSwan and upgrades Debian’s NGINX, checks that the edited NGINX configuration was preserved, and verifies that NGINX serves HTTP. The strongSwan service and tunnel checks in a booted VM remain separate.
+3. Tag the exact commit shown on the build run. Use the source package name followed by `-` and the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For example:
 
    ```bash
    git tag strongswan-6.2.0-0+boxforming13.2 BUILD_COMMIT_SHA
    git push origin refs/tags/strongswan-6.2.0-0+boxforming13.2
    ```
 
-4. Run **Publish Trixie APT repository** on the default branch with the build run ID. It uses both original build artifacts, imports architecture-independent packages once into APT, publishes a combined GitHub Release, and deploys the signed archive after both install checks pass. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
+4. Run **Publish Trixie APT repository** on the default branch with the package name and build run ID. It mirrors the signed live archive, replaces only the selected source package’s binaries, and imports the new architecture-independent packages once. After both install checks pass, it archives the build on GitHub Releases and deploys the new APT indexes. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
 
 ## Add the repository
 
@@ -55,5 +55,7 @@ sudo apt update
 apt-cache policy charon-systemd strongswan-swanctl
 sudo apt install -t boxforming-trixie charon-systemd strongswan-swanctl
 ```
+
+For [NGINX](../nginx/README.md), use `sudo apt install -t boxforming-trixie nginx` after `apt update`.
 
 Keep the Debian Trixie sources enabled for dependencies. The archive is opt-in for the first install; later versions from it are available through normal APT upgrades.

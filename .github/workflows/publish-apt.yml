@@ -3,14 +3,24 @@ name: Publish Trixie APT repository
 on:
   workflow_dispatch:
     inputs:
+      package:
+        description: Package to publish
+        type: choice
+        default: strongswan
+        options:
+          - strongswan
+          - nginx
       build_run_id:
-        description: Run ID of a successful manual Build strongSwan run on the default branch
+        description: Run ID of a successful manual build on the default branch
         required: true
         type: string
 
 concurrency:
   group: publish-apt
   cancel-in-progress: false
+
+env:
+  PACKAGE_NAME: ${{ inputs.package }}
 
 jobs:
   prepare:
@@ -26,6 +36,8 @@ jobs:
       sha: ${{ steps.build.outputs.sha }}
       version: ${{ steps.archive.outputs.version }}
       tag: ${{ steps.archive.outputs.tag }}
+      nginx_version: ${{ steps.archive.outputs.nginx_version }}
+      strongswan_version: ${{ steps.archive.outputs.strongswan_version }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -40,8 +52,8 @@ jobs:
         run: |
           [[ "$RUN_ID" =~ ^[0-9]+$ ]]
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
-            jq -er --arg repo "$GITHUB_REPOSITORY" --arg branch "$DEFAULT_BRANCH" '
-              select(.path == ".github/workflows/strongswan.yml" and
+            jq -er --arg repo "$GITHUB_REPOSITORY" --arg branch "$DEFAULT_BRANCH" --arg package "$PACKAGE_NAME" '
+              select(.path == (".github/workflows/" + $package + ".yml") and
                      .head_repository.full_name == $repo and
                      .head_branch == $branch and
                      .event == "workflow_dispatch" and .conclusion == "success")
@@ -50,8 +62,8 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: strongswan-trixie-a*
-          path: ${{ runner.temp }}/strongswan
+          pattern: ${{ inputs.package }}-trixie-a*
+          path: ${{ runner.temp }}/packages
           run-id: ${{ inputs.build_run_id }}
           github-token: ${{ github.token }}
 
@@ -70,7 +82,7 @@ jobs:
           APT_SIGNING_PASSPHRASE: ${{ secrets.APT_SIGNING_PASSPHRASE }}
           APT_SIGNING_FINGERPRINT: ${{ vars.APT_SIGNING_FINGERPRINT || secrets.APT_SIGNING_FINGERPRINT }}
           PAGES_URL: ${{ steps.pages.outputs.base_url }}
-        run: bash apt/prepare-archive.sh "$RUNNER_TEMP/strongswan" "$RUNNER_TEMP/aptly"
+        run: bash apt/prepare-archive.sh "$RUNNER_TEMP/packages" "$RUNNER_TEMP/aptly"
 
       - name: Upload the signed Pages site for testing
         uses: actions/upload-pages-artifact@7b1f4a764d45c48632c6b24a0339c27f5614fb0b # v4
@@ -103,7 +115,8 @@ jobs:
 
       - name: Test installation via the signed repository in Trixie
         env:
-          PACKAGE_VERSION: ${{ needs.prepare.outputs.version }}
+          NGINX_VERSION: ${{ needs.prepare.outputs.nginx_version }}
+          STRONGSWAN_VERSION: ${{ needs.prepare.outputs.strongswan_version }}
           TARGET_ARCH: ${{ matrix.arch }}
         run: |
           mkdir -p "$RUNNER_TEMP/apt-archive"
@@ -112,7 +125,7 @@ jobs:
             -e DEBIAN_FRONTEND=noninteractive \
             -v "$RUNNER_TEMP/apt-archive:/archive:ro" \
             -v "$GITHUB_WORKSPACE/apt/smoke-test.sh:/smoke-test.sh:ro" \
-            debian:trixie-slim bash /smoke-test.sh "$PACKAGE_VERSION" "$TARGET_ARCH"
+            debian:trixie-slim bash /smoke-test.sh "$TARGET_ARCH" "$NGINX_VERSION" "$STRONGSWAN_VERSION"
 
   publish:
     needs: [prepare, test]
@@ -133,8 +146,8 @@ jobs:
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
         with:
-          pattern: strongswan-trixie-a*
-          path: ${{ runner.temp }}/strongswan
+          pattern: ${{ inputs.package }}-trixie-a*
+          path: ${{ runner.temp }}/packages
           run-id: ${{ inputs.build_run_id }}
           github-token: ${{ github.token }}
 
@@ -145,7 +158,7 @@ jobs:
           RUN_ID: ${{ inputs.build_run_id }}
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}
           PACKAGE_VERSION: ${{ needs.prepare.outputs.version }}
-        run: bash apt/publish-release.sh "$RUNNER_TEMP/strongswan"
+        run: bash apt/publish-release.sh "$RUNNER_TEMP/packages"
 
       - name: Deploy to GitHub Pages
         id: deploy

@@ -2,7 +2,7 @@ from html import escape
 import sys
 
 
-url, fingerprint, version, suite, arch, release_url = (
+url, fingerprint, suite, nginx_version, strongswan_version, releases_url = (
     escape(value) for value in sys.argv[1:]
 )
 
@@ -12,7 +12,11 @@ print(f"""<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Boxforming APT repository</title>
 <h1>Boxforming APT repository</h1>
-<p>Debian 13 (Trixie), {arch}. Current build: <a href="{release_url}">strongSwan {version}</a>.</p>
+<p>Debian 13 (Trixie), amd64 and arm64.</p>
+<ul>
+<li><a href="{releases_url}/tag/nginx-{nginx_version.replace('~', '-')}">NGINX {nginx_version}</a></li>
+<li><a href="{releases_url}/tag/strongswan-{strongswan_version.replace('~', '-')}">strongSwan {strongswan_version}</a></li>
+</ul>
 <h2>Add the repository</h2>
 <pre><code>curl -fsSLo boxforming-archive-keyring.gpg {url}/boxforming-archive-keyring.gpg
 gpg --show-keys --with-fingerprint boxforming-archive-keyring.gpg</code></pre>
@@ -24,5 +28,9 @@ sudo apt update</code></pre>
 <h2>Install strongSwan</h2>
 <pre><code>apt-cache policy charon-systemd strongswan-swanctl
 sudo apt install -t {suite} charon-systemd strongswan-swanctl</code></pre>
+<h2>Install or upgrade NGINX</h2>
+<pre><code>apt-cache policy nginx
+sudo apt install -t {suite} nginx</code></pre>
+<p>Bundled dynamic modules are available from the archive. Debian's separately packaged third-party modules require a rebuild against this NGINX version.</p>
 <p>The first installation is opt-in. Later updates to this build are available through normal APT upgrades.</p>
 </html>""")
