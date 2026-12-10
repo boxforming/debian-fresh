@@ -11,7 +11,7 @@ The recipe builds strongSwan `6.2.0-0+boxforming13.2` for Debian 13 on `amd64` a
 
 ## Building
 
-Run **Build strongSwan** in GitHub Actions. The [`prepare-source.sh`](prepare-source.sh) script assembles the quilt source package once. On each native runner, [`build-binary.sh`](build-binary.sh) resolves dependencies from the same `.dsc` in a fresh Trixie container, builds as an unprivileged user, and checks the package inventory and versions. The `strongswan-trixie-amd64` and `strongswan-trixie-arm64` artifacts each have a `source/` and `binary/` directory.
+Run **Build strongSwan** in GitHub Actions. The [`prepare-source.sh`](prepare-source.sh) script assembles the quilt source package once. On each native runner, the [shared build script](../build/build-binary.sh) resolves dependencies from the same `.dsc` in a fresh Trixie container, builds as an unprivileged user, and checks the package inventory and versions. The `strongswan-trixie-amd64` and `strongswan-trixie-arm64` artifacts each have a `source/` and `binary/` directory.
 
 The `arm64` build is for Debian 13 on machines such as AWS Graviton and Hetzner CAX. Check with `dpkg --print-architecture`. Use the [APT repository](https://boxforming.github.io/debian-fresh/) for published builds. To try an unpublished ARM build directly from its unpacked Actions artifact, select the matching local packages together:
 

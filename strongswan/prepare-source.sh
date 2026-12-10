@@ -10,21 +10,12 @@ recipe_dir=$(cd -- "$(dirname -- "$0")" && pwd)
 output_dir=$(cd -- "$1" && pwd)
 # shellcheck source=recipe.env
 source "$recipe_dir/recipe.env"
+# shellcheck source=build/source-inputs.sh
+source "$recipe_dir/../build/source-inputs.sh"
 
 work_dir=$(mktemp -d)
 trap 'rm -rf -- "$work_dir"' EXIT
 cd "$work_dir"
-
-download() {
-    local url=$1 file=$2 checksum=$3 fallback=${4:-}
-    if ! curl --fail --silent --show-error --location --retry 2 --output "$file" "$url"; then
-        if [[ -z $fallback ]]; then
-            return 1
-        fi
-        curl --fail --silent --show-error --location --retry 2 --output "$file" "$fallback"
-    fi
-    printf '%s  %s\n' "$checksum" "$file" | sha256sum --check
-}
 
 source_tree="strongswan-$upstream_version"
 orig_tarball="strongswan_$upstream_version.orig.tar.bz2"
@@ -45,14 +36,7 @@ mkdir stable reference
 tar -xf "$stable_tarball" -C stable
 tar -xf "$reference_tarball" -C reference
 
-mkdir -m 700 gnupg
-gpg --homedir "$PWD/gnupg" --batch --import stable/debian/upstream/signing-key.asc
-gpg --homedir "$PWD/gnupg" --batch --status-fd 1 \
-    --verify "$orig_tarball.asc" "$orig_tarball" > signature.status
-awk -v signer="$upstream_signer" '
-    $1 == "[GNUPG:]" && $2 == "VALIDSIG" && ($3 == signer || $NF == signer) { valid = 1 }
-    END { exit !valid }
-' signature.status
+verify_upstream_release "$orig_tarball" stable/debian/upstream/signing-key.asc "$upstream_signer"
 
 tar -xf "$orig_tarball"
 cp -a stable/debian "$source_tree/"

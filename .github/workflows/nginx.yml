@@ -1,0 +1,19 @@
+name: Build nginx
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'nginx/**'
+      - 'build/**'
+      - '.github/workflows/build-package.yml'
+      - '.github/workflows/nginx.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    uses: ./.github/workflows/build-package.yml
+    with:
+      package: nginx
