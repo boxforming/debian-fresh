@@ -22,7 +22,7 @@ signing_passphrase=${APT_SIGNING_PASSPHRASE:-}
 unset APT_SIGNING_KEY APT_SIGNING_PASSPHRASE
 
 project_dir=$(cd -- "$(dirname -- "$0")/.." && pwd)
-# shellcheck source=strongswan/recipe.env
+# shellcheck source=nginx/recipe.env
 source "$project_dir/$package_name/recipe.env"
 
 fingerprint=${APT_SIGNING_FINGERPRINT^^}
@@ -42,20 +42,35 @@ if [[ ! -f $amd64_artifact/source/${package_name}_$package_version.dsc ]]; then
 fi
 diff -qr "$amd64_artifact/source" "$arm64_artifact/source"
 
+declare -A versions=(["$package_name"]="$package_version")
+retain_query="!\$Source ($package_name)"
+if [[ $package_name == nginx ]]; then
+    while read -r module debian_version; do
+        case "$module" in ''|\#*) continue ;; esac
+        version="$debian_version$module_revision"
+        dsc="$amd64_artifact/source/modules/$module/${module}_${version#*:}.dsc"
+        test "$(sed -n 's/^Version: //p' "$dsc")" = "$version"
+        versions[$module]=$version
+        retain_query+=", !\$Source ($module)"
+    done < "$project_dir/nginx/modules.list"
+fi
+
 packages=()
 for arch in amd64 arm64; do
+    declare -A seen_sources=()
     candidates=("$1/$package_name-$suite-$arch"/binary/*.deb)
     if (( ${#candidates[@]} == 0 )); then
         printf 'Missing %s binary packages\n' "$arch" >&2
         exit 1
     fi
     for package in "${candidates[@]}"; do
-        test "$(dpkg-deb --field "$package" Version)" = "$package_version"
         source_package=$(dpkg-deb --field "$package" Source)
         if [[ -z $source_package ]]; then
             source_package=$(dpkg-deb --field "$package" Package)
         fi
-        test "${source_package%% *}" = "$package_name"
+        source_package=${source_package%% *}
+        test "$(dpkg-deb --field "$package" Version)" = "${versions[$source_package]:-}"
+        seen_sources[$source_package]=1
         case "$(dpkg-deb --field "$package" Architecture)" in
             "$arch") packages+=("$package") ;;
             all)
@@ -67,6 +82,13 @@ for arch in amd64 arm64; do
             *) printf 'Unexpected architecture: %s\n' "$package" >&2; exit 1 ;;
         esac
     done
+    for source_package in "${!versions[@]}"; do
+        if [[ ! ${seen_sources[$source_package]:-} ]]; then
+            printf 'Missing %s binaries for %s\n' "$arch" "$source_package" >&2
+            exit 1
+        fi
+    done
+    unset seen_sources
 done
 
 mkdir -- "$2"
@@ -86,12 +108,12 @@ keyring="$root/boxforming-archive-keyring.gpg"
 gpg --batch --export "$fingerprint" > "$keyring"
 test -s "$keyring"
 
-# Retain packages from the live, signed archive except for the source being replaced.
+# Retain packages from the live, signed archive except for the sources being replaced.
 aptly -config="$root/config.json" mirror create -architectures=amd64,arm64 \
     -keyring="$keyring" live "$pages_url" "$archive_suite" main
 aptly -config="$root/config.json" mirror update -keyring="$keyring" live
 aptly -config="$root/config.json" repo create -distribution="$archive_suite" -component=main boxforming
-aptly -config="$root/config.json" repo import live boxforming "!\$Source ($package_name)"
+aptly -config="$root/config.json" repo import live boxforming "$retain_query"
 aptly -config="$root/config.json" repo add boxforming "${packages[@]}"
 
 nginx_version=$(aptly -config="$root/config.json" repo search -format='{{.Version}}' boxforming nginx | sort -u)

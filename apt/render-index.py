@@ -29,8 +29,8 @@ sudo apt update</code></pre>
 <pre><code>apt-cache policy charon-systemd strongswan-swanctl
 sudo apt install -t {suite} charon-systemd strongswan-swanctl</code></pre>
 <h2>Install or upgrade NGINX</h2>
-<pre><code>apt-cache policy nginx
+<pre><code>apt-cache policy nginx nginx-full nginx-extras
 sudo apt install -t {suite} nginx</code></pre>
-<p>Bundled dynamic modules are available from the archive. Debian's separately packaged third-party modules require a rebuild against this NGINX version.</p>
+<p>Use <code>nginx-full</code> or <code>nginx-extras</code> instead for the corresponding Debian module selection. The archive has rebuilt versions of the Trixie dynamic modules.</p>
 <p>The first installation is opt-in. Later updates to this build are available through normal APT upgrades.</p>
 </html>""")

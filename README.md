@@ -13,7 +13,7 @@ Build newer upstream releases of **strongSwan and NGINX** for Debian 13 (Trixie)
 ## Packages
 
 - [strongSwan](strongswan/README.md) `6.2.0-0+boxforming13.2`, based on Debian Security’s `6.0.1-6+deb13u9`.
-- [NGINX](nginx/README.md) `1.30.9-0+boxforming13.1`, based on Debian Security’s `1.26.3-3+deb13u12`.
+- [NGINX](nginx/README.md) `1.30.9-0+boxforming13.2`, based on Debian Security’s `1.26.3-3+deb13u12`, with `nginx-full`, `nginx-extras`, and rebuilt Trixie modules.
 
 The [shared build workflow](.github/workflows/build-package.yml) prepares one source package and builds it natively for both architectures in Trixie containers. The [publish workflow](.github/workflows/publish-apt.yml) retains the other package family in the archive and tests both architectures before deployment.
 

@@ -36,7 +36,7 @@
 ## Publish a build
 
 1. Run **Build strongSwan** or **Build nginx** manually on the default branch. Record the successful run ID (the number in `/actions/runs/<id>`).
-2. The workflow tests the signed archive in native Trixie containers on both architectures. It installs strongSwan and upgrades Debian’s NGINX, checks that the edited NGINX configuration was preserved, and verifies that NGINX serves HTTP. The strongSwan service and tunnel checks in a booted VM remain separate.
+2. The workflow tests the signed archive in native Trixie containers on both architectures. It installs strongSwan and upgrades Debian’s `nginx-extras`, checks that the edited NGINX configuration was preserved, and verifies that NGINX loads the rebuilt modules and serves HTTP. The strongSwan service and tunnel checks in a booted VM remain separate.
 3. Tag the exact commit shown on the build run. Use the source package name followed by `-` and the Debian version, replacing `~` with `-` because Git tags cannot contain `~`. For example:
 
    ```bash
@@ -44,7 +44,7 @@
    git push origin refs/tags/strongswan-6.2.0-0+boxforming13.2
    ```
 
-4. Run **Publish Trixie APT repository** on the default branch with the package name and build run ID. It mirrors the signed live archive, replaces only the selected source package’s binaries, and imports the new architecture-independent packages once. After both install checks pass, it archives the build on GitHub Releases and deploys the new APT indexes. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
+4. Run **Publish Trixie APT repository** on the default branch with the package name and build run ID. It mirrors the signed live archive, replaces only the selected package family, and imports the new architecture-independent packages once. After both install checks pass, it archives the build on GitHub Releases and deploys the new APT indexes. Use the same build run ID to retry a Pages deployment. If the build contents change, bump the Debian revision and rebuild before publishing.
 
 ## Add the repository
 

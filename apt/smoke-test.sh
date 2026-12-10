@@ -10,15 +10,19 @@ test "$(dpkg --print-architecture)" = "$arch"
 printf '#!/bin/sh\nexit 101\n' > /usr/sbin/policy-rc.d
 chmod +x /usr/sbin/policy-rc.d
 
-# Start from Debian's nginx and verify the upgrade preserves a local edit.
+# Start from Debian's nginx-extras and verify the upgrade preserves a local edit.
 apt-get update -o APT::Update::Error-Mode=any
-apt-get install -y --no-install-recommends nginx-core curl ca-certificates
+apt-get install -y --no-install-recommends nginx-extras curl ca-certificates
 printf '\n# Boxforming upgrade fixture\n' >> /etc/nginx/nginx.conf
 
 install -D -m 0644 /archive/boxforming-archive-keyring.gpg /etc/apt/keyrings/boxforming-archive-keyring.gpg
 sed 's|^URIs: .*|URIs: file:/archive/|' /archive/boxforming.sources > /etc/apt/sources.list.d/boxforming.sources
 apt-get update -o APT::Update::Error-Mode=any
-apt-get install -y -t boxforming-trixie nginx-core nginx \
+mapfile -t nginx_modules < <(
+    gzip -dc "/archive/dists/boxforming-trixie/main/binary-$arch/Packages.gz" |
+        awk '/^Package: (libnginx-mod-|njs$)/ && $2 !~ /-dbgsym$/ { print $2 }'
+)
+apt-get install -y -t boxforming-trixie nginx nginx-core nginx-light nginx-full nginx-extras "${nginx_modules[@]}" \
     strongswan charon-systemd strongswan-swanctl
 
 check_versions() {
@@ -33,11 +37,12 @@ check_versions() {
     done
 }
 
-check_versions "$nginx_version" nginx nginx-common nginx-core libnginx-mod-stream
+check_versions "$nginx_version" nginx nginx-common nginx-core nginx-light nginx-full nginx-extras libnginx-mod-stream
 check_versions "$strongswan_version" strongswan charon-systemd strongswan-swanctl libstrongswan strongswan-libcharon
 grep -Fx '# Boxforming upgrade fixture' /etc/nginx/nginx.conf
 apt-get check
 nginx -t
+njs -v
 nginx
 trap 'nginx -s quit' EXIT
 curl --silent --show-error --fail --retry 5 --retry-connrefused http://127.0.0.1/ >/dev/null
