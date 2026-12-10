@@ -56,10 +56,6 @@ done < stable/debian/patches/series
 cp reference/debian/patches/nginx-ssl_cert_cb_yield.patch "$debian_dir/patches/"
 printf '%s\n' nginx-fix-pidfile.patch nginx-ssl_cert_cb_yield.patch > "$debian_dir/patches/series"
 
-# Trixie's separately packaged modules depend on the old nginx ABI.
-awk 'BEGIN { RS = ""; ORS = "\n\n" } !/^Package: nginx-(extras|full|light)\n/' \
-    stable/debian/control > "$debian_dir/control"
-cp "$recipe_dir/tests-control" "$debian_dir/tests/control"
 sed -i "s/^nginx:abi=.*/nginx:abi=nginx-abi-$upstream_version-1/" "$debian_dir/libnginx-mod.abisubstvars"
 
 cat "$recipe_dir/changelog-entry" stable/debian/changelog > "$debian_dir/changelog"
@@ -72,3 +68,5 @@ dpkg-source --before-build "$source_tree"
 dpkg-source -b "$source_tree"
 cp "nginx_$package_version.dsc" "nginx_$package_version.debian.tar.xz" \
     "$orig_tarball" "$orig_tarball.asc" "$output_dir/"
+
+bash "$recipe_dir/prepare-modules.sh" "$output_dir/modules"

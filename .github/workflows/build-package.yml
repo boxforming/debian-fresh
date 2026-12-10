@@ -75,7 +75,10 @@ jobs:
             "$DEBIAN_IMAGE" bash -euc '
               apt-get update
               apt-get install -y --no-install-recommends build-essential dpkg-dev fakeroot xz-utils
-              bash /workspace/build/build-binary.sh "/workspace/$PACKAGE_NAME" /source /output
+              bash /workspace/build/build-binary.sh /source/*.dsc /output
+              if [[ "$PACKAGE_NAME" == nginx ]]; then
+                bash /workspace/nginx/build-modules.sh /source/modules /output
+              fi
             '
 
       - name: Upload packages
