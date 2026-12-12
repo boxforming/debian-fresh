@@ -8,7 +8,7 @@ Build newer upstream releases of **strongSwan and NGINX** for Debian 13 (Trixie)
 2. **Build in a clean Trixie environment.** Use an unmodified Trixie Security rebuild as a reference. Build a `3.0 (quilt)` source package for the new version and use it to build the complete binary package set, including `Architecture: all` packages. Use only `trixie`, `trixie-updates`, and `trixie-security` for dependencies. Keep the package's build tests enabled and retain the `.dsc`, source tarballs, `.deb` files, `.changes`, and `.buildinfo`.
 3. **Verify installation and upgrade.** Run Lintian and compare package names, dependencies, and installed files with the Trixie baseline. In a booted Trixie VM, test a clean install and a Trixie Security upgrade, preserve an edited configuration, check `strongswan.service` and `swanctl`, and pass traffic through a local IKEv2 tunnel. Test the legacy starter path separately if it's supported.
 4. **Publish the tested artifacts.** Promote the same artifacts from a successful build to a signed APT repository on GitHub Pages and archive the complete build on GitHub Releases. Keep signing and release permissions out of PR builds.
-5. **Add more packages.** Use the shared build workflow with a package-specific recipe. Release discovery can open review PRs with updated recipes.
+5. **Check for upstream releases.** The [update workflow](.github/workflows/check-updates.yml) runs daily at 06:17 UTC. It verifies newer upstream tarballs, opens a single draft PR per package version, and starts native candidate builds. It skips versions with an existing PR, including closed ones. After reviewing and merging an update, build on the default branch before using the separate manual publish workflow.
 
 ## Packages
 

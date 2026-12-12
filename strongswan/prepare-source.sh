@@ -63,7 +63,9 @@ test "$(dpkg-parsechangelog --file "$source_tree/debian/changelog" --show-field 
 dpkg --compare-versions "$stable_version" lt "$package_version"
 # Debian's generated library dependencies use the bare upstream version as a floor.
 dpkg --compare-versions "$upstream_version" le "$package_version"
-dpkg --compare-versions "$package_version" lt "$reference_version"
+if [[ ${reference_version%-*} == "$upstream_version" ]]; then
+    dpkg --compare-versions "$package_version" lt "$reference_version"
+fi
 
 dpkg-source --before-build "$source_tree"
 dpkg-source -b "$source_tree"
